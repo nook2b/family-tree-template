@@ -1,0 +1,5 @@
+﻿artifact_id,captured_at,source_title,source_url_or_path,source_type,repository_or_archive,archival_reference,record_date,place_as_written,language_script,person_ids,names_as_written,summary,provenance_level,directness,originality,independence_group,legibility,access_notes,sha256,related_claim_ids,reliability_notes,status
+A-01,2026-01-01,Рассказ составителя (пример),,семейное сообщение,,Пример: настоящего шифра нет,,,,P-01; P-02; P-03; P-04; P-05; P-06; P-07; P-08; P-09; P-10; P-11; P-12,,Выдуманный источник для примера,,indirect,testimony,G-1,,,,,,reviewed
+A-02,2026-01-01,Свидетельство о рождении Всеволода (пример),,свидетельство,,Пример: настоящего шифра нет,,,,P-04; P-08,,Выдуманный источник для примера,,direct,image-of-original,G-2,,,,,,reviewed
+A-03,2026-01-01,Указатель архивных дел (пример),,указатель,,Пример: настоящего шифра нет,,,,P-13; P-14,,Выдуманный источник для примера,,indirect,index,G-3,,,,,,reviewed
+A-04,2026-01-01,Метрика о рождении Гордея (пример),,метрическая запись,,Пример: настоящего шифра нет,,,,P-08; P-13,,Выдуманный источник для примера,,direct,transcription,G-4,,,,,,reviewed

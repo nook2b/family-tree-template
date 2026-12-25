@@ -1,0 +1,444 @@
+<!doctype html>
+<!--
+  Copy to <case>/report.html (SKILL.md, step 12). Fill every angle-bracketed slot in the
+  requested output language, or the user's language. Slots cover the title, headings,
+  navigation, evidence labels, explanations, image descriptions and accessible names.
+  Set html lang to the report's BCP 47 tag (e.g. uk, fr-CA, he) and dir to ltr or rtl.
+  Preserve original names, scripts, diacritics and quotations. Use bdi and local lang/dir
+  for mixed-language text. Keep IDs, fragment targets and CSS classes stable.
+  Omit inapplicable blocks, empty fields, unused links and images. A single person or an
+  incomplete tree is valid. Adapt generation count to the evidence. Give each link its own
+  text confidence label and a link to the evidence below. Its status applies to the
+  relationship. Shared parenthood alone does not establish marriage, or marriage parentage.
+  Match labels and qualifications to the registers and prose. Copies are dependent evidence.
+  Use local system font fallbacks. Check legibility in the relevant languages, links and
+  local images. Keep label explanations in print. Work with copies of photos and scans.
+  Deliver standalone HTML by default. Export PDF only when explicitly requested:
+    python scripts/build_pdf.py --html <case>/report.html --out <case>/report.pdf
+  Label classes: ok for corroborated or documentary single-source, fam for family testimony,
+  maybe for hypothesis, no for unresolved or contradicted. Explain distinctions in words.
+-->
+<html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&lt;Full name and short description of the research&gt;</title>
+<style>
+@page { size:A4; margin:16mm 17mm; }
+:root {
+ --paper:#ffffff; --canvas:#eeeae6; --ink:#242323; --muted:#625d5a; --line:#d5cfca;
+ --accent:#812f34; --accent-soft:#f8efed; --soft:#f6f3f0;
+ --ok:#285d39; --ok-bg:#eaf2e9; --maybe:#725011; --maybe-bg:#faf0d9;
+ --no:#842f34; --no-bg:#f8e9e7; --family:#344f70; --family-bg:#eaf0f7;
+ --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","Noto Sans Armenian","Noto Sans Georgian","Noto Sans Hebrew","DejaVu Sans",Arial,sans-serif;
+ --serif:Georgia,"Times New Roman","Noto Serif","Noto Serif Armenian","Noto Serif Georgian","Noto Serif Hebrew","DejaVu Serif","Sylfaen",serif; --tree-gap:40px;
+ color-scheme:light;
+}
+* { box-sizing:border-box; }
+html { scroll-padding-top:24px; }
+body { margin:0; background:var(--canvas); color:var(--ink); font:1.0625rem/1.75 var(--serif); }
+a { color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px; }
+a:hover { text-decoration-thickness:2px; }
+a:focus-visible,summary:focus-visible,.table-wrap:focus-visible { outline:3px solid var(--accent); outline-offset:5px; }
+.report-shell { max-width:1180px; margin:32px auto; background:var(--paper); border-top:7px solid var(--ink); }
+.report-topline { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; padding:17px 52px; border-bottom:1px solid var(--ink); color:var(--muted); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.12em; }
+.report-header { padding:40px 52px 32px; border-bottom:1px solid var(--ink); }
+.report-intro { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:0 48px; align-items:start; }
+.eyebrow { margin:0 0 10px; grid-column:1; font:600 .75rem/1.5 var(--sans); letter-spacing:.16em; text-transform:none; color:var(--accent); }
+h1 { overflow-wrap:anywhere; grid-column:1; font:400 clamp(3rem,7vw,5.75rem)/1.03 var(--serif); letter-spacing:normal; margin:0 0 16px; text-wrap:balance; }
+.subtitle { grid-column:1; font:1.125rem/1.55 var(--serif); max-width:42ch; color:var(--muted); margin:0 0 24px; }
+.report-meta { grid-column:2; grid-row:2/4; margin:6px 0 0; display:grid; gap:16px; padding-inline-start:24px; border-inline-start:1px solid var(--line); font:.8125rem/1.7 var(--sans); }
+.report-meta dt { font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.06em; color:var(--muted); margin:0 0 3px; }
+.report-meta dd { margin:0; }
+.demo-note { grid-column:1/-1; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font:.75rem/1.65 var(--sans); color:var(--muted); }
+.demo-note strong { color:var(--ink); }
+.family-tree { margin:30px auto 0; width:100%; max-width:780px; min-width:0; }
+.tree-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; margin-bottom:16px; }
+.tree-heading h2 { font:400 1.75rem/1.3 var(--serif); color:var(--ink); letter-spacing:-.025em; border:0; padding:0; margin:0; }
+.tree-heading>span { color:var(--muted); font:.75rem/1.5 var(--sans); }
+.tree-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--tree-gap); }
+.person-card { min-width:0; overflow-wrap:anywhere; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:10px 14px 12px; border:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--paper); text-decoration:none; transition:background-color 160ms ease; }
+a.person-card:hover { background:var(--accent-soft); }
+.person-role { grid-column:1/-1; color:var(--muted); font:600 .75rem/1.4 var(--sans); letter-spacing:.07em; text-transform:none; }
+.person-name { grid-column:1/-1; color:var(--ink); font:400 1.375rem/1.3 var(--serif); letter-spacing:normal; overflow-wrap:anywhere; }
+.person-years { color:var(--muted); font:.75rem/1.6 var(--sans); font-variant-numeric:tabular-nums; }
+.person-status { color:var(--accent); font:600 .75rem/1.6 var(--sans); }
+.person-card.subject { background:var(--accent-soft); border-top:3px solid var(--accent); border-bottom:1px solid var(--accent); padding-top:8px; }
+.person-card.subject .person-role { color:var(--accent); }
+.person-card.subject .person-status { grid-column:1/-1; font-weight:400; color:var(--muted); }
+.spouse-group { position:relative; }
+.spouse-group::before { content:""; position:absolute; top:50%; inset-inline-start:calc(50% - var(--tree-gap)/2); width:var(--tree-gap); height:4px; border-top:1px solid var(--accent); border-bottom:1px solid var(--accent); }
+.tree-connectors { position:relative; width:100%; height:24px; color:var(--accent); }
+.tree-connectors::before { content:""; position:absolute; top:0; bottom:0; inset-inline-start:calc(25% - var(--tree-gap)/4); border-inline-start:1px solid currentColor; }
+.mother-branch { position:absolute; top:0; inset-inline-start:calc(25% - var(--tree-gap)/4); width:calc(50% + var(--tree-gap)/2); height:10px; border-inline-end:1px solid currentColor; border-bottom:1px solid currentColor; }
+.child-row .person-card { grid-column:1; }
+.tree-caption { font:.75rem/1.65 var(--sans); color:var(--muted); margin-top:14px; }
+.tree-caption span { display:block; margin-top:4px; }
+.report-nav { display:flex; flex-wrap:wrap; gap:4px 32px; margin:0 52px; padding:6px 0; border-bottom:1px solid var(--ink); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.06em; }
+.report-nav a { min-height:44px; display:inline-flex; align-items:center; text-decoration:none; }
+.report-nav a:hover { text-decoration:underline; }
+main { max-width:900px; padding:36px 52px 44px; margin:0 auto; }
+h2 { margin:44px 0 18px; padding:14px 0 0; border-top:1px solid var(--ink); color:var(--ink); font:400 clamp(1.625rem,3vw,2rem)/1.3 var(--serif); letter-spacing:-.025em; break-after:avoid; text-wrap:balance; }
+h3 { margin:28px 0 14px; color:var(--accent); font:600 .875rem/1.5 var(--sans); letter-spacing:.04em; }
+p { margin:0 0 18px; }
+p,li,td { overflow-wrap:break-word; }
+main>p { max-width:72ch; }
+.lead { padding:22px 24px 24px; background:var(--soft); border-top:3px solid var(--accent); border-bottom:1px solid var(--line); margin-bottom:24px; }
+.lead h2 { margin:0 0 14px; padding:0; border:0; color:var(--accent); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.12em; }
+.lead ul { margin:0; padding-inline-start:18px; }
+.lead li { margin-bottom:12px; }
+.lead li:last-child { margin-bottom:0; }
+.tag { display:inline-block; max-width:100%; padding:2px 7px; margin:2px 0; border-radius:2px; font:600 .75rem/1.5 var(--sans); white-space:nowrap; }
+.ok { color:var(--ok); background:var(--ok-bg); }
+.maybe { color:var(--maybe); background:var(--maybe-bg); }
+.no { color:var(--no); background:var(--no-bg); }
+.fam { color:var(--family); background:var(--family-bg); }
+.evidence-guide { border-bottom:1px solid var(--line); color:var(--muted); margin:0 0 30px; font:.8125rem/1.7 var(--sans); }
+.evidence-guide h3 { padding:12px 0 0; margin:0; font:600 .8125rem/1.7 var(--sans); color:var(--ink); letter-spacing:normal; }
+.legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; padding:8px 0 18px; }
+.legend .tag { display:table; margin-bottom:4px; }
+.table-wrap { max-width:100%; overflow-x:auto; margin:16px 0 20px; }
+table { width:100%; border-collapse:collapse; font:.875rem/1.65 var(--sans); }
+th,td { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:12px 0; padding-inline-end:16px; }
+th { color:var(--muted); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.04em; border-bottom:1px solid var(--ink); }
+th:last-child,td:last-child { padding-inline-end:0; }
+td.d { width:18%; min-width:90px; }
+td.t { width:17%; }
+tr { break-inside:avoid; }
+tr:target { background:var(--accent-soft); }
+blockquote { margin:28px 0; padding:2px 0; padding-inline-start:20px; border-inline-start:2px solid var(--accent); color:var(--accent); font:italic 1.375rem/1.5 var(--serif); }
+ol,ul { margin:0 0 22px; padding-inline-start:22px; }
+li { margin-bottom:10px; }
+.small { color:var(--muted); font:.8125rem/1.65 var(--sans); }
+.src li { color:var(--muted); font:.8125rem/1.75 var(--sans); margin-bottom:18px; padding-inline-start:4px; }
+.src li b { color:var(--ink); }
+:target { scroll-margin-top:24px; }
+.report-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:20px 52px; border-top:1px solid var(--ink); color:var(--muted); font:.75rem/1.5 var(--sans); }
+.skip-link { position:absolute; top:8px; inset-inline-start:8px; padding:12px 16px; z-index:10; background:var(--paper); transform:translateY(-200%); font:1rem/1.5 var(--sans); }
+.skip-link:focus { transform:translateY(0); }
+@media(max-width:959px) {
+ .report-shell { margin:16px; }
+ .report-header { padding:32px; }
+ .report-topline,.report-footer { padding-inline-start:32px; padding-inline-end:32px; }
+ .report-nav { margin-left:32px; margin-right:32px; }
+ .report-intro { gap:0 24px; }
+ .person-card { display:flex; flex-direction:column; gap:4px; }
+ main { padding:32px; }
+}
+@media(max-width:600px) {
+ :root { --tree-gap:20px; }
+ body { font-size:1rem; }
+ .report-shell { margin:0; border-top-width:5px; }
+ .report-topline { padding:13px 20px; font-size:.75rem; letter-spacing:.06em; }
+ .report-header { padding:24px 20px; }
+ .report-intro { display:block; }
+ h1 { font-size:3rem; }
+ .subtitle { font-size:1rem; margin-bottom:18px; }
+ .report-meta { display:flex; flex-wrap:wrap; gap:10px 24px; padding:0; margin:0 0 18px; border:0; }
+ .demo-note { font-size:.75rem; }
+ .family-tree { margin-top:24px; }
+ .tree-heading { align-items:start; }
+ .tree-heading h2 { font-size:1.5rem; }
+ .person-card { padding:10px; }
+ .person-name { font-size:1.125rem; }
+ .person-role { letter-spacing:.03em; }
+ .person-card.subject { padding-top:8px; }
+ .tree-connectors { height:22px; }
+ .tree-caption { font-size:.75rem; }
+ .report-nav { margin:0 20px; gap:4px 20px; letter-spacing:.02em; }
+ main { padding:24px 20px; }
+ .lead { padding:20px; }
+ .legend { grid-template-columns:1fr; }
+ h2 { margin-top:36px; }
+ table { min-width:560px; }
+ th,td { padding-inline-end:12px; }
+ .report-footer { padding:20px; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
+@media print {
+ body { background:white; font-size:10.5pt; }
+ .report-shell { max-width:none; margin:0; border:0; }
+ .report-topline,.report-footer { padding:8pt 0; font-size:8pt; }
+ .report-header { padding:16pt 0; }
+ .report-intro { gap:0 24pt; }
+ h1 { font-size:34pt; }
+ .subtitle { font-size:11pt; }
+ .demo-note { font-size:8pt; }
+ .family-tree { max-width:145mm; margin-top:18pt; break-inside:avoid; }
+ .person-card { padding:8pt; }
+ .person-name { font-size:12pt; }
+ .person-role,.person-years,.person-status,.tree-caption { font-size:8pt; }
+ .report-nav,.skip-link { display:none; }
+ main { padding:0; }
+ h2 { font-size:16pt; margin-top:20pt; }
+ .table-wrap { overflow:visible; }
+ table { min-width:0; font-size:8.5pt; }
+ th { font-size:8pt; }
+ .evidence-guide { break-inside:avoid; font-size:8.5pt; }
+ .legend { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ a { color:inherit; }
+ .person-card.subject { background:white; }
+}
+/* Local font fallbacks retain multilingual text without network requests. */
+bdi { unicode-bidi:isolate; }
+html :lang(ar), html :lang(he), html :lang(yi), html :lang(ka), html :lang(hy) { letter-spacing:normal; }
+.report-note { grid-column:1/-1; color:var(--muted); font:.8125rem/1.65 var(--sans); }
+.tree-connectors.uncertain::before { border-inline-start-style:dashed; }
+.mother-branch.uncertain { border-inline-end-style:dashed; border-bottom-style:dashed; }
+.spouse-group.uncertain::before { border-top-style:dashed; border-bottom-style:dashed; }
+.photos { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
+.photos figure { margin:0; }
+figure img { display:block; max-width:100%; height:auto; }
+figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px; }
+.docfig { margin:24px 0; break-inside:avoid; }
+.docfig img { width:100%; max-height:225mm; object-fit:contain; border:1px solid var(--line); }
+@media screen { .pb { break-before:auto; } .docfig img { max-height:none; } }
+@media print { .pb { break-before:page; } .tag { white-space:normal; } }
+
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#report-content">&lt;Skip to report&gt;</a>
+<div class="report-shell">
+<div class="report-topline"><span>&lt;Family history · Research&gt;</span><span>&lt;Date compiled&gt;</span></div>
+<header class="report-header" id="top">
+  <div class="report-intro">
+    <p class="eyebrow">&lt;Family history in records&gt;</p>
+    <h1><bdi dir="auto">&lt;Full name as recorded, including patronymic if applicable&gt;</bdi></h1>
+    <p class="subtitle">&lt;Research question or a short description of the story&gt;</p>
+    <dl class="report-meta">
+      <div><dt>&lt;Research period&gt;</dt><dd>&lt;Known dates or period. Mark unknowns.&gt;</dd></div>
+      <div><dt>&lt;Evidence&gt;</dt><dd>&lt;Main sources in plain language&gt;</dd></div>
+    </dl>
+    <p class="report-note">&lt;State a material limitation or caveat, or omit this paragraph.&gt;</p>
+  </div>
+  <!-- Sample layout. Keep the subject and relationships known in this case. When removing
+       a node, remove its connector, corresponding evidence row and unused links. Remove
+       spouse-group if there is no spouse. Shared children alone cannot establish marriage,
+       nor marriage the spouse's parenthood. Put a sole known parent in the first column
+       and remove mother-branch, leaving the vertical tree-connectors. Label hypotheses
+       explicitly and optionally use uncertain for dashed lines. Adapt rows and connectors
+       for larger families and keep the text description in sync. For one person, use one
+       node without connectors and proceed with the report. -->
+  <figure class="family-tree" aria-labelledby="tree-title" aria-describedby="tree-description">
+    <div class="tree-heading"><h2 id="tree-title">&lt;Family tree&gt;</h2><span>&lt;Which part of the tree is shown&gt;</span></div>
+    <div class="tree-row">
+      <a class="person-card" href="#relationship-parent-1">
+        <span class="person-role">&lt;First parent's relationship to the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;First parent's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in this relationship&gt;</span>
+      </a>
+      <a class="person-card" href="#relationship-parent-2">
+        <span class="person-role">&lt;Second parent's relationship to the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Second parent's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in this relationship&gt;</span>
+      </a>
+    </div>
+    <div class="tree-connectors" aria-hidden="true"><span class="mother-branch"></span></div>
+    <div class="tree-row spouse-group">
+      <div class="person-card subject">
+        <span class="person-role">&lt;Subject of this research&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Subject's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+      </div>
+      <a class="person-card" href="#relationship-spouse">
+        <span class="person-role">&lt;Spouse of the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Spouse's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in the marriage&gt;</span>
+      </a>
+    </div>
+    <div class="tree-connectors" aria-hidden="true"></div>
+    <div class="tree-row child-row">
+      <a class="person-card" href="#relationship-child">
+        <span class="person-role">&lt;Child of the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Child's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in this relationship&gt;</span>
+      </a>
+    </div>
+    <figcaption class="tree-caption" id="tree-description">&lt;Describe the layout: parents above the subject and descendants, double line for marriage. Select a relative to see the evidence.&gt;<span>&lt;Explain uncertainties, missing parent links and other limits of this tree.&gt;</span></figcaption>
+  </figure>
+</header>
+<nav class="report-nav" aria-label="&lt;Report sections&gt;"><a href="#findings">&lt;Key findings&gt;</a><a href="#family-connections">&lt;Family relationships&gt;</a><a href="#chronology">&lt;Timeline&gt;</a><a href="#sources">&lt;Sources&gt;</a></nav>
+<main id="report-content">
+<!-- Answer the user's questions. Include major findings and what remains unconfirmed. -->
+<div class="lead" id="findings">
+  <h2>&lt;Key findings&gt;</h2>
+  <ul>
+    <li><b>&lt;Short conclusion.&gt;</b> &lt;Explain in one or two sentences.&gt; <span class="tag ok">&lt;Corroborated&gt;</span></li>
+    <li><b>&lt;Finding.&gt;</b> &lt;Explanation.&gt; <span class="tag maybe">&lt;Possible&gt;</span></li>
+    <li><b>&lt;What remains unknown.&gt;</b> &lt;Explanation.&gt; <span class="tag no">&lt;Unresolved&gt;</span></li>
+  </ul>
+</div>
+
+<aside class="evidence-guide" aria-labelledby="evidence-guide-title">
+  <h3 id="evidence-guide-title">&lt;Reading the evidence labels&gt;</h3>
+  <div class="legend">
+    <div><span class="tag ok">&lt;Corroborated&gt;</span> &lt;Independent evidence chains support this finding.&gt;</div>
+    <div><span class="tag ok">&lt;Documented&gt;</span> &lt;A single document supports this finding.&gt;</div>
+    <div><span class="tag fam">&lt;Family account&gt;</span> &lt;A family recollection with recorded provenance.&gt;</div>
+    <div><span class="tag maybe">&lt;Possible&gt;</span> &lt;A hypothesis still to be tested.&gt;</div>
+    <div><span class="tag no">&lt;Unresolved&gt;</span> &lt;The available evidence is insufficient.&gt;</div>
+    <div><span class="tag no">&lt;Conflicting evidence&gt;</span> &lt;The sources disagree. See the conflict described in the report.&gt;</div>
+  </div>
+</aside>
+
+<!-- Include birthplace as recorded and jurisdiction at the event date, estate or social
+     position, faith if relevant to the search, education, occupations, marriage, death
+     date and personal qualities recalled by the family. For living relatives give only
+     their name and relationship. -->
+<h2>&lt;About the person&gt;</h2>
+<p>&lt;Biographical summary.&gt; <span class="tag ok">&lt;Corroborated&gt;</span></p>
+
+<h3>&lt;Family&gt;</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Family table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Relationship&gt;</th><th scope="col">&lt;Name&gt;</th><th scope="col">&lt;Years&gt;</th><th scope="col">&lt;How we know&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Father, mother, spouse, child or baptismal sponsor&gt;</td><td>&lt;Name&gt;</td><td>&lt;Years&gt;</td><td>&lt;Record in plain language&gt; <span class="tag ok">&lt;Documented&gt;</span></td></tr>
+  </tbody>
+</table></div>
+<p class="small">&lt;Calendar style, given-name and surname variants, birth and married surnames.&gt;</p>
+
+<!-- Required for a kinship question. Trace the chain from the user or a known ancestor to
+     the subject, one parent–child link per row with its own status. Explain why records
+     identify the same person (dates, place, parents, household number). -->
+<h2 id="family-connections">&lt;How we are related&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Relationship evidence table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Relationship&gt;</th><th scope="col">&lt;Supporting evidence&gt;</th><th scope="col">&lt;Confidence&gt;</th></tr></thead>
+  <tbody>
+    <tr id="relationship-parent-1"><td>&lt;First parent → subject&gt;</td><td>&lt;Records and caveats&gt; <a href="#source-1">[1]</a></td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
+    <tr id="relationship-parent-2"><td>&lt;Second parent → subject&gt;</td><td>&lt;Records and caveats&gt;</td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
+    <tr id="relationship-spouse"><td>&lt;Subject ↔ spouse&gt;</td><td>&lt;Marriage record and caveats&gt;</td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
+    <tr id="relationship-child"><td>&lt;Subject → child&gt;</td><td>&lt;Records and caveats&gt;</td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
+  </tbody>
+</table></div>
+<p>&lt;Why the records refer to one person. Which namesakes were excluded and how.&gt;</p>
+
+<!-- One event or period per row. Use ordinary dates, e.g. March–August 1919. -->
+<h2 id="chronology">&lt;Timeline&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Timeline table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;When&gt;</th><th scope="col">&lt;What happened and where&gt;</th><th scope="col">&lt;Confidence&gt;</th></tr></thead>
+  <tbody>
+    <tr><td class="d">&lt;Period&gt;</td><td>&lt;Event and place&gt;</td><td class="t"><span class="tag ok">&lt;Documented&gt;</span></td></tr>
+  </tbody>
+</table></div>
+
+<!-- Optional if place names or jurisdictions changed. -->
+<h2>&lt;Places&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Places table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;As recorded&gt;</th><th scope="col">&lt;Jurisdiction at the event date&gt;</th><th scope="col">&lt;Today&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Historical place name&gt;</td><td>&lt;Governorate, district, volost or parish&gt;</td><td>&lt;Modern place&gt;</td></tr>
+  </tbody>
+</table></div>
+
+<!-- Key records found, e.g. parish registers, civil acts, revision lists, certificates,
+     questionnaires and case files. -->
+<h2>&lt;Records about the person&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Records table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Document&gt;</th><th scope="col">&lt;When and by whom&gt;</th><th scope="col">&lt;What it establishes&gt;</th><th scope="col">&lt;Where held&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Record&gt;</td><td>&lt;Date and creator&gt;</td><td>&lt;Finding&gt;</td><td>&lt;Archive and call number or family archive&gt;</td></tr>
+  </tbody>
+</table></div>
+
+<!-- Optional for military service. Cite a primary record for the key episode. Trace
+     decisions by successive authorities (e.g. an award nomination). Explain each award. -->
+<h2>&lt;Military service&gt;</h2>
+<p>&lt;Account.&gt;</p>
+<blockquote>&lt;Quotation from the record&gt;</blockquote>
+<h3>&lt;Key episode or unit&gt;</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Military decisions table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Authority&gt;</th><th scope="col">&lt;Date&gt;</th><th scope="col">&lt;Decision&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Who decided&gt;</td><td class="d">&lt;Date&gt;</td><td>&lt;Decision&gt;</td></tr>
+  </tbody>
+</table></div>
+<h3>&lt;Awards&gt;</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Awards table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Award&gt;</th><th scope="col">&lt;Date and record&gt;</th><th scope="col">&lt;Reason&gt;</th><th scope="col">&lt;In the family document&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Award&gt;</td><td>&lt;Date and record&gt;</td><td>&lt;Reason&gt;</td><td>&lt;Family document entry&gt;</td></tr>
+  </tbody>
+</table></div>
+
+<!-- Optional. Give a neutral, cited account limited to the question. Attribute
+     allegations to the case file. Lists and certificates alone do not prove specific acts. -->
+<h2>&lt;Repression and rehabilitation&gt;</h2>
+<p>&lt;Account.&gt;</p>
+
+<!-- Optional. Include moves, evacuation, emigration and return where relevant. -->
+<h2>&lt;Resettlement and emigration&gt;</h2>
+<p>&lt;Account.&gt;</p>
+
+<!-- Optional. Give each question needing a detailed answer its own section (e.g. family
+     tradition, residence, a brother's fate). End the paragraph with a confidence label. -->
+<h2>&lt;Topic from the user's question&gt;</h2>
+<p><b>&lt;Subtopic.&gt;</b> &lt;Account.&gt; <span class="tag maybe">&lt;Possible&gt;</span></p>
+
+<!-- Optional. Adapt layout to the number and proportions of images. Describe the subject,
+     date, basis for dating and discrepancies between captions and records. Add a page
+     break before a scan (.docfig.pb) only if useful. -->
+<h2>&lt;Photographs&gt;</h2>
+<div class="photos">
+  <figure style="width:24%">
+    <img src="&lt;portrait.jpg&gt;" alt="&lt;Portrait description&gt;">
+    <figcaption>&lt;Caption.&gt;</figcaption>
+  </figure>
+  <figure style="width:54%">
+    <img src="&lt;group.jpg&gt;" alt="&lt;Group photograph description&gt;">
+    <figcaption>&lt;Caption.&gt;</figcaption>
+  </figure>
+  <figure style="width:18%">
+    <img src="&lt;document-photo.jpg&gt;" alt="&lt;Document photograph description&gt;">
+    <figcaption>&lt;Caption.&gt;</figcaption>
+  </figure>
+</div>
+<p class="small">&lt;Shared provenance, e.g. all photographs come from the family archive.&gt;</p>
+
+<figure class="docfig pb">
+  <img src="&lt;document-scan.jpg&gt;" alt="&lt;Scan description&gt;">
+  <figcaption>&lt;Document title, date, certifying authority and repository.&gt;</figcaption>
+</figure>
+
+<!-- For each discrepancy give a bold heading, both versions and what would distinguish them. -->
+<h2>&lt;Discrepancies in the records&gt;</h2>
+<ul>
+  <li><b>&lt;Topic.&gt;</b> &lt;First version and source, second version and source. How to distinguish them.&gt;</li>
+</ul>
+
+<!-- Describe search coverage and why an empty result leaves the question open. -->
+<h2>&lt;Searches without results&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Unsuccessful searches table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Where&gt;</th><th scope="col">&lt;What we searched for&gt;</th><th scope="col">&lt;Why the result is inconclusive&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Database, archive or website&gt;</td><td>&lt;Search target&gt;</td><td>&lt;Incomplete coverage, access limits or different spellings&gt;</td></tr>
+  </tbody>
+</table></div>
+
+<!-- Do available checks first. Keep unresolved checks and necessary user actions.
+     Drop empty groups. Give the archive name, question and any known call number. -->
+<h2>&lt;Next steps&gt;</h2>
+<h3>&lt;Within the family&gt;</h3>
+<ul><li>&lt;Action&gt;</li></ul>
+<h3>&lt;Outstanding checks&gt;</h3>
+<ul><li>&lt;Check&gt;</li></ul>
+<h3>&lt;Archive requests&gt;</h3>
+<ul><li><b>&lt;Archive&gt;</b> &lt;What to request and call number.&gt;</li></ul>
+
+<!-- Give readable citations, archive call numbers and short website links. -->
+<h2 id="sources">&lt;Sources&gt;</h2>
+<ol class="src">
+  <li id="source-1">&lt;Document, date, archive, fond, inventory and file.&gt; <a href="&lt;URL&gt;">&lt;Domain&gt;</a></li>
+</ol>
+<p class="small">&lt;Which findings could change, and with what evidence? Which living-person details were left uncollected?&gt;</p>
+
+</main>
+<footer class="report-footer"><span>&lt;Case name or short credit&gt;</span><a href="#top">&lt;Back to top ↑&gt;</a></footer>
+</div>
+</body>
+</html>

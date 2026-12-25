@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Семейное древо</title>
+<meta name="claude:search" content="Интерактивное семейное древо на русском языке: четыре цветные ветви сходятся к одному человеку. Видно, что подтверждено документом, что известно со слов семьи, а что пока предположение.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Old+Standard+TT:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121519);--line:light-dark(#4a5259,#b9c0c7);--tie:light-dark(#6d35b5,#c7a4ff);--ink:light-dark(#14181d,#f1f3f4);--mute:light-dark(#545c64,#a9b1b9);--rule:light-dark(#d5d9dc,#353b42);--soft:light-dark(#f1f3f4,#1d2228);
+--a:light-dark(#1c6448,#27795a);--b:light-dark(#f3bd25,#e9b52a);--c:light-dark(#1f4fa0,#3f6dc0);--d:light-dark(#b42a54,#c23b62);--ask:light-dark(#b42a54,#ff90ac);
+--serif:"Old Standard TT","Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 392px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+header{grid-column:1/-1;display:flex;gap:10px 24px;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--rule);z-index:3;background:var(--bg)}
+h1{font:700 30px/1.05 var(--serif);margin:0}
+.find{position:relative;width:min(340px,100%)}
+.find input{width:100%;height:44px;font-size:16px;padding:0 14px;border:1px solid var(--mute);border-radius:22px;background:var(--bg)}
+.find ul{position:absolute;top:50px;left:0;right:0;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px #0003;max-height:60vh;overflow:auto}
+.find li button{width:100%;min-height:44px;text-align:left;border:0;background:none;border-radius:8px;padding:6px 10px;line-height:1.25}.find li button:hover,.find li button:focus-visible{background:var(--soft)}
+.find li small,.find li p{color:var(--mute);font-size:14px;display:block;margin:0}.find li p{padding:8px 10px}
+[hidden]{display:none!important}
+#view{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#view.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}#world.move{will-change:transform}
+#world svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.stream{stroke:none}.link{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.link.word{stroke-dasharray:10 8}.link.guess{stroke-dasharray:.1 8;stroke-width:3.5}.link.on{stroke:var(--ink);stroke-width:6}.link.tie{stroke:var(--tie);stroke-dasharray:14 6 2 6}.link.tie.on{stroke:var(--tie);stroke-width:5.5;stroke-dasharray:11.5 8.5 .1 7.9;stroke-dashoffset:-1.25}
+.say{position:absolute;height:26px;font:600 15px/26px "Golos Text",sans-serif;color:var(--tie);white-space:nowrap;pointer-events:none}.say.mid{text-align:center}.say.end{text-align:right}.far .say{font-size:19px}.say.on{text-decoration:underline;text-underline-offset:3px}
+.n.off{opacity:.16}
+.n{position:absolute;padding:4px 10px;border:0;border-radius:8px;text-align:left;display:flex;flex-direction:column;justify-content:center;line-height:1.15;background:var(--ink);color:var(--bg)}
+.n b{font:700 21px/1.05 var(--serif)}.n i,.n span{font-style:normal;font-size:14px}.n .mini{display:none}
+.n.a{background:var(--a);color:#fff}.n.b{background:var(--b);color:#14181d}.n.c{background:var(--c);color:#fff}.n.d{background:var(--d);color:#fff}
+.n.kin{background:var(--bg);color:var(--ink);border:2.5px solid var(--ink)}.n.kin.a{border-color:var(--a)}.n.kin.b{border-color:var(--b)}.n.kin.c{border-color:var(--c)}.n.kin.d{border-color:var(--d)}
+.n.cand,.n.gap{background:var(--bg);color:var(--ink);padding:1px 6px}
+.n.cand{border:2px dotted var(--mute);border-radius:6px}.n.gap{border:2px dashed var(--ask);border-radius:24px;text-align:center;align-items:center}
+.n.cand b{font-size:17px;line-height:1;font-weight:400}.n.cand span{font-size:13px}.n.gap i{font-size:12px;line-height:1.1}.n.gap b{font:600 12.5px/1.1 "Golos Text",sans-serif;color:var(--ask)}
+.n.sm{padding:1px 8px;border-width:2px;border-radius:6px}.n.sm b{font-size:18px;line-height:1.05}.n.sm i{font-size:12.5px;line-height:1.15;white-space:nowrap}
+.n[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}.n:is(.cand,.gap)[aria-pressed=true]{outline-width:3px;outline-offset:0}
+.shelf{position:absolute;border-radius:10px;background:color-mix(in oklab,var(--bg) 62%,transparent)}.shelf b{display:block;height:30px;padding:0 10px;font:600 14px/30px "Golos Text",sans-serif;white-space:nowrap}
+.far .n .full{display:none}.far .n .mini{display:block}.far .n{align-items:center;text-align:center;padding:2px;white-space:nowrap}
+.far .n b.mini{font-size:33px}.far .n span.mini{font-size:26px;font-weight:500}.far .n.cand b.mini{font-size:27px}.far .n.cand span.mini{font-size:18px}.far .n.gap b.mini{font-size:22px}.far .n.sm b.mini{font-size:29px}.far .shelf b{font-size:19px}
+.place{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font:700 27px/1.05 var(--serif)}.place.dn{justify-content:flex-start}.place small{font:500 15px/1.3 "Golos Text",sans-serif}
+.far .place{font-size:36px}.far .place small{font-size:24px}
+.tools{position:absolute;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}
+.tools button{height:44px;min-width:44px;padding:0 14px;border:1px solid var(--mute);border-radius:22px;background:var(--bg);font-size:15px;font-weight:500}
+.tools button.z{font-size:22px;padding:0;line-height:1}.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+aside{overflow:auto;border-left:1px solid var(--rule);background:var(--bg);z-index:3;overscroll-behavior:contain}
+#grip{display:none}
+.pad{padding:18px 20px 40px}
+h2{font:700 28px/1.08 var(--serif);margin:0 0 4px}h3{font-size:17px;font-weight:700;margin:0 0 10px}
+p{margin:0 0 8px}.mute{color:var(--mute)}.s{font-size:14px;color:var(--mute)}
+.sec{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.key{list-style:none;margin:14px 0 0;padding:0}.key li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:5px 0;line-height:1.3}.key svg{width:52px;height:14px}.key svg path{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}.key svg path.tie{stroke:var(--tie)}
+.box{display:block;width:46px;height:26px;border-radius:5px;background:var(--ink)}.box.kin{background:none;border:2.5px solid var(--ink)}.box.cand{width:36px;height:20px;background:none;border:2px dotted var(--mute)}.box.gap{width:36px;height:20px;border-radius:12px;background:none;border:2px dashed var(--ask)}
+.rows{list-style:none;margin:0;padding:0}.rows>li{border-top:1px solid var(--rule)}.rows>li:first-child{border-top:0}
+.rows button,.back{display:block;width:100%;min-height:44px;text-align:left;border:0;background:none;padding:8px 0;line-height:1.35}
+.rows button b{display:block;font-weight:600}.rows button:hover b{text-decoration:underline}
+.rel{padding-bottom:8px}.rel button{padding-bottom:4px}
+.back{width:auto;color:var(--mute);padding:0;margin:-6px 0 8px;font-size:15px}
+.head{margin:0;padding:14px 16px 15px;border-radius:12px;background:var(--ink);color:var(--bg)}.head p{margin:0;font-size:15px}.head h2{margin:2px 0 4px}
+.head.a{background:var(--a);color:#fff}.head.b{background:var(--b);color:#14181d}.head.c{background:var(--c);color:#fff}.head.d{background:var(--d);color:#fff}
+.head.kin{background:none;color:var(--ink);border:2.5px solid var(--ink)}.head.kin.a{border-color:var(--a)}.head.kin.b{border-color:var(--b)}.head.kin.c{border-color:var(--c)}.head.kin.d{border-color:var(--d)}
+.head.cand{background:none;color:var(--ink);border:3px dotted var(--mute)}.head.gap{background:none;color:var(--ink);border:2.5px dashed var(--ask);border-radius:20px}
+.face+.head{border-top-left-radius:0;border-top-right-radius:0}.face button{display:block;width:100%;padding:0;border:0;border-radius:12px 12px 0 0;overflow:hidden;background:var(--soft);cursor:zoom-in}.face img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 0}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 0}.gal button{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--soft);cursor:zoom-in}.gal img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.gal .more{cursor:pointer;font-weight:600;line-height:1.2}.under{margin:8px 0 0}
+dl{margin:18px 0 0;display:grid;grid-template-columns:84px 1fr;gap:12px}dt{color:var(--mute);font-size:15px;line-height:1.45}dd{margin:0;line-height:1.4}
+.g{display:inline-block;font-size:13px;font-weight:600;line-height:1.3;padding:1px 8px;border-radius:9px;border:1.5px solid var(--ink);white-space:nowrap}.g.doc{background:var(--ink);color:var(--bg)}.g.word{border-style:dashed}.g.index,.g.guess{border-style:dotted}
+.facts{margin:0;padding:0;list-style:none}.facts li{padding:0 0 12px;line-height:1.45}.facts li:last-child{padding-bottom:0}
+/* откуда известно: одна тихая строка под фактом, номера внутри */
+.why{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:14px;color:var(--mute)}
+.from{flex:none}.from[open]{flex:1 1 100%;order:9}.from summary{min-height:32px;padding:6px 0;font-weight:400;font-size:14px;line-height:20px;color:var(--mute)}.from summary{list-style:none}.from summary::-webkit-details-marker{display:none}.from summary::before{content:"▸";margin-right:3px}.from[open] summary::before{content:"▾"}.from summary:hover{color:var(--ink)}
+.from ul{list-style:none;margin:0 0 6px;padding:8px 12px;border-radius:8px;background:var(--soft);color:var(--ink);line-height:1.35}.from li,.facts .from li{padding:4px 0}.from li small{display:block;font-size:13px;color:var(--mute)}
+.ways{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.ways p{margin:0;font-size:14px;line-height:1.35;color:var(--mute)}
+.see{display:inline-flex;align-items:center;border:0;background:none;min-height:32px;padding:0;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+summary{cursor:pointer}
+.fold{border-top:1px solid var(--rule)}.fold:last-of-type{border-bottom:1px solid var(--rule)}.fold>summary{min-height:48px;padding:12px 0;font-weight:600;line-height:24px}.fold>summary i{font-style:normal;font-weight:400;color:var(--mute);margin-left:4px}.fold[open]{padding-bottom:14px}.folds{margin-top:22px}
+.warn{border-radius:10px;border:0!important;background:color-mix(in oklab,var(--b) 24%,var(--bg));padding:0 14px;margin-bottom:10px}.warn>summary i{color:inherit}
+.jobs{list-style:none;margin:0;padding:0}.jobs>li{padding:14px 0;border-top:1px solid var(--rule);line-height:1.4}.jobs>li:first-child{padding-top:4px;border-top:0}.jobs b{display:block;font-weight:600}.jobs p{margin:2px 0 6px}
+.st{display:inline-block;font-size:13px;line-height:1.4;padding:1px 8px;border-radius:9px;background:var(--soft)}.st.blocked,.st.request-only{background:color-mix(in oklab,var(--b) 30%,var(--bg))}
+.mini-dl{margin:8px 0 0;grid-template-columns:80px 1fr;gap:4px 12px;font-size:14px}.mini-dl dt{font-size:14px;line-height:1.4}
+.docs figure{margin:0 0 18px}.docs figure:last-child{margin:0}.docs button{display:block;width:100%;padding:0;border:1px solid var(--mute);border-radius:8px;overflow:hidden;background:var(--soft);cursor:zoom-in}
+.docs img{display:block;width:100%;height:auto;min-height:76px;object-fit:cover;object-position:right}.docs.cand button{border:3px dotted var(--mute)}
+.docs figcaption{padding-top:6px;line-height:1.35}.docs figcaption b{display:block;font-weight:600}.docs figcaption .s{display:block;margin-top:4px}
+.docs a.see{min-height:40px}.jobs .see{min-height:40px}
+.paper button.thumb{display:block;width:100%;height:150px;padding:0;border:1px solid var(--mute);border-radius:8px;overflow:hidden;background:var(--soft);cursor:zoom-in}.paper img{display:block;width:100%;height:auto}
+.paper{margin:0 0 18px}.paper:last-child{margin:0}.paper figcaption{padding-top:6px}.paper figcaption b{display:block;font-weight:600;line-height:1.35}.paper summary{min-height:40px;padding:9px 0;font-size:14px;font-weight:600;line-height:22px}
+.typed{padding:12px 14px;border-radius:8px;background:var(--soft);line-height:1.5}.typed p{margin:0 0 10px}.typed p:last-child{margin:0}.lost{display:block;padding:14px;text-align:left;color:var(--mute)}
+#big{width:min(1100px,94vw);max-width:none;max-height:94vh;max-height:94dvh;padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink);overflow:hidden}#big[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}#big::backdrop{background:#000a}
+#big header{padding:8px 8px 8px 18px;gap:12px}#big header b{line-height:1.25}#big header button,.turn button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--mute);border-radius:22px;background:var(--bg);font-weight:500}
+#shot{overflow:auto;display:grid;align-content:safe center;background:var(--soft);overscroll-behavior:contain}#shot img{display:block;width:100%;height:auto;cursor:zoom-in}#shot img.wide{width:max(100%,860px)}#shot img.zoom{width:200%;cursor:zoom-out}#shot img.wide.zoom{width:max(200%,1500px)}
+#shot img.pic{width:auto;object-fit:contain;max-width:100%;max-height:66vh;max-height:66dvh;margin:auto}#shot img.pic.zoom{width:200%;max-width:none;max-height:none}.turn{display:flex;align-items:center;gap:14px;margin-top:10px}
+#note{padding:12px 18px 16px;overflow:auto;max-height:34vh;line-height:1.4}#note details{margin-bottom:8px}#note summary{min-height:36px;font-weight:600;line-height:36px}#note p:last-child{margin:0}
+.src{font-size:13px;color:var(--mute);white-space:nowrap}
+@media(max-width:899px){
+body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+header{padding:8px 14px}h1{font-size:23px}.find{width:min(300px,46vw);flex:none}
+aside{position:fixed;left:0;right:0;bottom:0;height:64dvh;border:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 28px #0004;transform:translateY(calc(100% - 62px));transition:transform .25s;overflow:hidden;display:grid;grid-template-rows:62px minmax(0,1fr)}
+aside.open{transform:none}#panel{overflow:auto;overscroll-behavior:contain;visibility:hidden}aside.open #panel{visibility:visible}
+#grip{display:block;border:0;background:none;text-align:left;padding:12px 16px 4px;font-weight:600;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grip::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:var(--rule)}
+.pad{padding:4px 16px 32px}.tools{bottom:62px;left:0;right:0;padding:8px 10px 9px;background:var(--bg);border-top:1px solid var(--rule)}#big{width:100vw;height:100dvh;max-height:none;border-radius:0}.tools{gap:4px}.tools button{padding:0 clamp(6px,2vw,12px);font-size:clamp(13px,3.5vw,15px)}h1{font-size:20px!important}}
+@media(max-width:480px){.tools{flex-wrap:nowrap}.tools button{padding:0 clamp(4px,1.7vw,8px);font-size:clamp(12px,3.4vw,15px)}.tools button.z{flex:none}.find li small{font-size:13px}.find ul{left:auto;width:calc(100vw - 28px)}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+/* лента жизни и крёстные */
+.life{list-style:none;margin:0;padding:0}.life li{display:grid;grid-template-columns:48px 1fr auto;gap:10px;padding:5px 0;line-height:1.35}.life b{font-weight:600}.life .then{color:var(--mute);font-size:15px}.life small{color:var(--mute);font-size:13px;white-space:nowrap}
+.env{list-style:none;margin:0;padding:0}.env li{padding:12px 0;border-top:1px solid var(--rule);line-height:1.4}.env li:first-child{padding-top:4px;border-top:0}.env b{display:block;font-weight:600}
+.print{min-height:44px;padding:0 18px;border:1px solid var(--mute);border-radius:22px;background:var(--bg);font-weight:500}
+/* печать: схема на одном листе, дальше список родных */
+#sheet,#legend{display:none}
+@media print{
+@page{size:A4 landscape;margin:10mm}
+:root,:root[data-theme]{color-scheme:light}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+html,body{height:auto}body{display:block;overflow:visible}
+header{padding:0 0 6px}h1{font-size:22px!important}.find,aside,.tools,dialog{display:none!important}
+#legend{display:block;font-size:12px;color:var(--mute)}
+#view{width:276mm;height:166mm;overflow:hidden}
+#sheet{display:block;break-before:page}#sheet h2{margin:0 0 8px}
+#sheet table{width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.25}#sheet th,#sheet td{text-align:left;vertical-align:top;padding:2px 8px 2px 0;border-bottom:1px solid var(--rule)}#sheet tr{break-inside:avoid}}
+</style></head><body>
+<header><h1>Семейное древо</h1><p id="legend">Сплошная линия: документ. Штрихи: со слов семьи. Фиолетовая линия и знак вопроса: предположение.</p>
+<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Имя, место, год" aria-label="Поиск по древу"><ul id="hits" hidden></ul></div></header>
+<main id="view" aria-label="Семейное древо"><div id="world"></div>
+<div class="tools"><button class="z" id="plus" aria-label="Приблизить">+</button><button class="z" id="minus" aria-label="Отдалить">−</button><button id="fit">Вся семья</button><button id="tc" aria-pressed="true">Кандидаты</button><button id="tg" aria-pressed="true">Пробелы</button></div></main>
+<aside id="side"><button id="grip" aria-expanded="false" aria-controls="panel">Что известно и чего не хватает</button><div id="panel" tabindex="-1" aria-live="polite"></div></aside>
+<section id="sheet"></section>
+<dialog id="big" aria-labelledby="bigt"><header><b id="bigt"></b><button id="shut">Закрыть</button></header><div id="shot" tabindex="0" aria-label="Фрагмент документа"></div><div id="note"></div></dialog>
+<script type="application/json" id="data">/*DATA*/null</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=D.nodes,G=D.gaps,view=$('view'),world=$('world'),side=$('side'),panel=$('panel');
+const W=168,H=114,R=154,CW=138,CH=62,GW=128,GH=48,SW=124,SH=52,SEAM=1168,TURN=1076,calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* Место на схеме: [середина по горизонтали, высота над составителем]. R — шаг поколения.
+   На телефоне ветви матери (x больше SEAM) разворачиваются вниз. Без места здесь, в стопке или на полке сборка остановится. */
+const PLACE={'P-01':[1164,0],'P-02':[640,R],'P-03':[1693,R],'P-04':[430,2*R],'P-05':[794,2*R],'P-06':[1506,2*R],'P-07':[1880,2*R],
+'P-08':[160,3*R],'G-04':[350,3*R],'P-09':[670,3*R],'P-10':[860,3*R],'P-11':[1366,3*R],'G-06':[1560,3*R],'G-07':[1820,3*R],'P-12':[2000,3*R]};
+/* Стопки: друг над другом, up — вверх от высоты at, иначе вниз. gap — просвет перед каждым. Размер берётся по человеку: перешёл из кандидатов в родню — стал крупнее. */
+const STACK=[{x:160,at:'P-08',up:1,i:['P-13'],gap:[34]}];
+/* Полки: кандидаты без предполагаемой связи. Связи лежат в tree/ties.json. */
+const SHELF={a:[],b:[{t:'Связь неизвестна',i:['P-14']}],c:[],d:[]};
+/* Четыре ветви: g — дед или бабушка, p — родитель, far — самый дальний предок ветви, l и r — границы по горизонтали. */
+const BR=[{k:'a',g:'P-04',p:'P-02',far:'P-08',q:0,l:-44,r:384,n:'Примеровы',s:'Образцовка'},
+{k:'b',g:'P-05',p:'P-02',far:'P-09',q:1,l:392,r:1164,n:'Образцовы',s:'Пробное'},
+{k:'c',g:'P-06',p:'P-03',far:'P-11',q:0,l:1172,r:1784,n:'Шаблоновы',s:'Макетово'},
+{k:'d',g:'P-07',p:'P-03',far:'P-12',q:1,l:1792,r:2100,n:'Макетовы',s:'Черновое'}];
+/* прямые предки закрашены цветом ветви, боковая родня — в рамке того же цвета */
+const up=i=>D.links.filter(l=>l.c===i).map(l=>l.p),line=i=>[i,...up(i).flatMap(line)],MAIN=new Set(line('P-01')),COLOR={};
+for(const b of BR)for(const i of line(b.g))COLOR[i]=b.k;
+for(const t of D.ties)if(!COLOR[t.a]&&COLOR[t.b])COLOR[t.a]=COLOR[t.b];
+for(const l of D.links)if(!MAIN.has(l.c)&&COLOR[l.p])COLOR[l.c]=COLOR[l.p];
+const look=i=>!N[i]?'gap':N[i].kind==='cand'?'cand':(MAIN.has(i)?'':'kin ')+(COLOR[i]||'');
+let pos={},frames=[],heads=[],ext={},wide=true,sel='',cam={x:0,y:0,s:1},show={cand:true,gap:true};
+const years=n=>n.by&&n.dy?n.by+'–'+n.dy:n.by?'р. '+n.by:n.dy?(/пропал/.test(n.death)?'пропал в '+n.dy:(/около/.test(n.death)?'ум. ок. ':'ум. ')+n.dy):'';
+const title=i=>N[i]?(N[i].name.split(',')[0]+(N[i].surname.includes('неизвест')?'':' '+N[i].surname)):G[i].title;
+const box=i=>pos[i],mid=b=>b.x+b.w/2;
+function layout(){
+ pos={};frames=[];heads=[];
+ const mom=(x,u)=>u>0&&x>SEAM,size=i=>N[i]?.tag?[SW,SH]:N[i]?.kind==='family'?[W,H]:N[i]?[CW,CH]:[GW,GH],seen=i=>(N[i]||G[i])&&(show.cand||N[i]?.kind!=='cand');
+ const put=(i,x,u)=>{const[w,h]=size(i),m=!wide&&mom(x,u),cx=wide?x:i==='P-01'?640:m?x-TURN:x;pos[i]={x:cx-w/2,y:(m?1:-1)*u-h/2,w,h,d:m?1:-1,u}};
+ for(const[i,[x,u]]of Object.entries(PLACE))if(seen(i))put(i,x,u);
+ for(const k of STACK){const g=k.up?1:-1;let u=typeof k.at==='string'?PLACE[k.at][1]+size(k.at)[1]/2:k.at;
+  k.i.forEach((i,j)=>{if(!seen(i))return;const h=size(i)[1];u+=g*k.gap[j];put(i,k.x,u+g*h/2);u+=g*h})}
+ const core=Object.values(pos);let c0=Infinity,c1=-Infinity;
+ for(const part of wide?[BR]:[BR.slice(0,2),BR.slice(2)]){
+  const d=!wide&&part[0].l>SEAM?1:-1,x0=x=>d>0?x-TURN:x,reach=bs=>d<0?Math.min(...bs.map(b=>b.y)):Math.max(...bs.map(b=>b.y+b.h));
+  for(const b of part){b.x0=x0(b.l);b.x1=x0(b.r);b.d=d;b.top=reach(core.filter(o=>mid(o)>b.x0&&mid(o)<b.x1&&(d<0?o.y<0:o.y>0)))}
+  const far=(d<0?Math.min:Math.max)(...part.map(b=>b.top));let end=far;
+  for(const b of part){let y=(wide?b.top:far+d*92)+d*20,x=b.x0+10,tall=0;
+   if(show.cand)for(const g of SHELF[b.k]){
+    const per=Math.floor((b.x1-b.x0-26)/(CW+6)),n=Math.min(per,g.i.length),w=Math.max(n*CW+(n-1)*6+12,g.t.length*11.6+20),rows=Math.ceil(g.i.length/per),h=30+rows*(CH+6)+2;
+    if(x>b.x0+10&&x+w>b.x1-9){x=b.x0+10;y+=d*(tall+8);tall=0}
+    const top=d<0?y-h:y;frames.push({...g,x,y:top,w,h,d});
+    g.i.forEach((i,j)=>pos[i]={x:x+6+j%per*(CW+6),y:top+30+Math.floor(j/per)*(CH+6),w:CW,h:CH,d});
+    x+=w+8;tall=Math.max(tall,h);end=d<0?Math.min(end,top):Math.max(end,top+h)}}
+  const hy=wide?end:far,ty=d<0?hy-12-76:hy+12;
+  for(const b of part)heads.push({b,x:b.x0,y:ty,w:b.x1-b.x0,h:76,d});
+  c0=Math.min(c0,ty);c1=Math.max(c1,ty+76)}
+ const all=[...Object.values(pos),...frames,...heads];
+ ext={x0:Math.min(...all.map(b=>b.x))-14,x1:Math.max(...all.map(b=>b.x+b.w))+14,y0:Math.min(...all.map(b=>b.y))-10,y1:Math.max(...all.map(b=>b.y+b.h))+10,c0,c1}}
+function curve(ax,ay,bx,by){const m=(ay+by)/2;return`M${ax} ${ay}C${ax} ${m} ${bx} ${m} ${bx} ${by}`}
+/* над человеком стоит пробел, а за ним родитель: линия к родителю идёт прямо, сбоку от пробела */
+/* к мелкой рамке линия идёт уголком: к нескольким детям — общей планкой слева от стопки */
+function elbow(a,b,A,B,down){const s=down?1:-1,y=down?A.y+A.h:A.y,kids=D.links.filter(l=>l.p===a&&N[l.c].tag);
+ if(kids.length>1){const x=B.x-7;return Math.abs(mid(A)-x)<9?`M${x} ${y}V${B.y+B.h/2}H${B.x}`:`M${mid(A)} ${y}V${y+s*14}H${x}V${B.y+B.h/2}H${B.x}`}
+ return`M${A.x} ${y-s*14}H${mid(B)+26}V${down?B.y:B.y+B.h}`}
+function edge(a,b,cls,ids){let A=box(a),B=box(b),down=A.y<B.y;if(N[b]?.tag&&Math.abs(mid(A)-mid(B))>1)return`<path class="link ${cls}" data-i="${ids}" d="${elbow(a,b,A,B,down)}"/>`;if(N[a]&&N[b]&&Math.abs(mid(A)-mid(B))<1&&Math.abs(A.u-B.u)>R)return`<path class="link ${cls}" data-i="${ids}" d="M${B.x+14} ${down?A.y+A.h:A.y}V${down?B.y:B.y+B.h}"/>`;return`<path class="link ${cls}" data-i="${ids}" d="${curve(mid(A),down?A.y+A.h:A.y,mid(B),down?B.y:B.y+B.h)}"/>`}
+function stream(b){
+ const g=box(b.g),p=box(b.p),r=box('P-01'),down=b.d<0,rows=box(b.far);
+ const far=down?-3600:3600,near=down?rows.y+rows.h+4:rows.y-4;
+ const pq=b.p==='P-02'?b.q:b.q+2,at=(o,q,n)=>[o.x+o.w*q/n,o.x+o.w*(q+1)/n],e=o=>down?[o.y,o.y+o.h]:[o.y+o.h,o.y];
+ const[g1,g2]=e(g),[p1,p2]=e(p),[r1]=e(r),S=[[far,b.x0,b.x1],[near,b.x0,b.x1],[g1,g.x,g.x+W],[g2,g.x,g.x+W],[p1,...at(p,b.q,2)],[p2,...at(p,b.q,2)],[r1,...at(r,pq,4)]];
+ let d=`M${S[0][1]} ${S[0][0]}`;const seg=(i,j,k)=>{const m=(S[i][0]+S[j][0])/2;return`C${S[i][k]} ${m} ${S[j][k]} ${m} ${S[j][k]} ${S[j][0]}`};
+ for(let i=1;i<S.length;i++)d+=seg(i-1,i,1);
+ d+=`L${S.at(-1)[2]} ${S.at(-1)[0]}`;for(let i=S.length-1;i>0;i--)d+=seg(i,i-1,2);
+ return`<path class="stream" fill="light-dark(color-mix(in oklab,var(--${b.k}) 20%,var(--bg)),color-mix(in oklab,var(--${b.k}) 26%,var(--bg)))" d="${d}Z"/>`}
+function node(i){
+ const n=N[i],b=box(i),st=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+ if(!n)return`<button class="n gap" id="n-${i}" data-i="${i}" style="${st}" aria-label="Пробел: ${esc(G[i].title)}"><i class="full">${esc(G[i].label)}</i><b class="full">${esc(G[i].short)}</b><b class="mini">${esc(G[i].label)}</b></button>`;
+ if(n.tag)return`<button class="n sm ${look(i)}" id="n-${i}" data-i="${i}" style="${st}" aria-label="${esc(title(i)+', '+n.role)}"><i class="full">${esc(n.tag)}</i><b class="full">${esc(n.first)}</b><b class="mini">${esc(n.first)}</b></button>`;
+ const q=n.kind==='cand',m=q?'?':'',y=esc(years(n)),[name,tag]=n.name.split(', ');
+ return`<button class="n ${look(i)}" id="n-${i}" data-i="${i}" style="${st}" aria-label="${esc((m?'Кандидат: ':'')+title(i)+' '+years(n))}">${q?'':`<i class="full">${esc(n.role)}</i>`}<b class="full">${esc(q?name:n.name)}${m}</b><span class="full">${q?[esc(tag||''),y].filter(Boolean).join(', '):esc(n.surname)+(y?'<br>'+y:'')}</span><b class="mini">${esc(n.first)}${m}</b><span class="mini">${q?esc(tell(n,name,tag)):y}</span></button>`}
+/* Что показать под именем кандидата издали, чтобы тёзок не путать: годы, без них отчество; у ровесников-тёзок ещё и откуда он. */
+function tell(n,name,tag){const same=Object.values(N).some(m=>m!==n&&m.kind==='cand'&&m.first===n.first&&m.by&&m.by===n.by&&m.dy===n.dy);
+ return same&&tag?tag+', '+(n.by||n.dy):years(n)||name.split(' ')[1]||''}
+/* Предполагаемые связи: свой цвет, свой пунктир и слово на линии. Данные в D.ties, рисуются только между теми, кто сейчас на схеме. */
+const M=i=>N[i].sex==='м',WORD={same:()=>'это он',sibling:i=>M(i)?'брат':'сестра',child:i=>M(i)?'сын':'дочь',cousin:i=>M(i)?'двоюродный':'двоюродная',wife:()=>'жена'};
+function ties(){
+ const T=D.ties.filter(t=>box(t.a)&&box(t.b)&&!D.links.some(l=>l.p===t.b&&l.c===t.a&&t.kind==='child')),out=[],say=[];
+ const line=(ids,d)=>out.push(`<path class="link tie" data-i="${ids}" d="${d}"/>`),
+  word=(ids,t,x,y,w,al)=>say.push(`<div class="say ${al||''}" data-i="${ids}" style="left:${x}px;top:${y}px;width:${w}px">${t}</div>`);
+ const q=(t,g=[t])=>(g[1]&&t.kind==='cousin'?'двоюродные':WORD[t.kind](t.a))+(g.every(o=>o.sure)?'':'?'),group=k=>Object.values(T.filter(t=>t.kind===k).reduce((m,t)=>((m[t.b]=m[t.b]||[]).push(t),m),{}));
+ for(const g of group('same')){const b=box(g[0].b),d=b.d,edge=d<0?b.y:b.y+b.h,ids=g.map(t=>t.a).join(' ')+' '+g[0].b,A=g.map(t=>box(t.a));
+  if(g.length===1&&N[g[0].b].kind==='cand'&&Math.abs(A[0].u-b.u)<CH+40){line(ids,`M${mid(b)} ${edge}V${d<0?A[0].y+A[0].h:A[0].y}`);word(ids,q(g[0]),mid(b)+8,edge+d*16-13,70);continue}
+  const fam=N[g[0].b].kind==='family',x=b.x+(fam?8:-8),near=A.reduce((m,o)=>d<0?Math.max(m,o.y+o.h):Math.min(m,o.y),d<0?-1e9:1e9);
+  A.forEach((o,k)=>line(g[k].a+' '+g[k].b,(fam?`M${x} ${edge}`:`M${b.x} ${edge-d*12}H${x}`)+`V${o.y+o.h/2}H${o.x}`));word(ids,q(g[0],g),x+6,(fam?near-d*16:edge+d*16)-13,70)}
+ for(const t of T.filter(t=>t.kind==='sibling')){const a=box(t.a),b=box(t.b),y=a.y+a.h/2,ids=t.a+' '+t.b,far=Math.abs(a.u-b.u)>R/2,x=a.x>b.x?b.x+b.w+(far?11:0):a.x+a.w,x1=a.x>b.x?a.x:b.x;line(ids,far?`M${x-11} ${b.y+b.h/2}H${x}V${y}H${x1}`:`M${x} ${y}H${x1}`);word(ids,q(t),x+3,y-27,x1-x-14,'mid')}
+ for(const t of T.filter(t=>t.kind==='wife')){const a=box(t.a),b=box(t.b),y=b.y+b.h/2,x=a.x<b.x?b.x:b.x+b.w,ids=t.a+' '+t.b;line(ids,`M${x} ${y}H${mid(a)}V${a.y+a.h<y?a.y+a.h:a.y}`);word(ids,q(t),mid(a)+8,(y+(a.y+a.h<y?a.y+a.h:a.y))/2-13,60)}
+ for(const t of T.filter(t=>t.kind==='child')){const a=box(t.a),b=box(t.b),d=b.d,y=d<0?b.y+b.h:b.y,y1=d<0?a.y:a.y+a.h,ids=t.a+' '+t.b;line(ids,`M${mid(b)} ${y}V${y1}`);word(ids,q(t),mid(b)+8,(y+y1)/2-13,60)}
+ for(const g of group('cousin')){const b=box(g[0].b),ids=g.map(t=>t.a).join(' ')+' '+g[0].b,A=g.map(t=>box(t.a)),c=A.map(o=>o.y+o.h/2),x=Math.min(...A.map(o=>o.x))-14,y=b.y+b.h/2;
+  A.forEach((o,k)=>line(g[k].a+' '+g[k].b,`M${b.x+b.w} ${y}H${x}V${c[k]}H${o.x}`));word(ids,q(g[0],g),x-146,b.y+b.h+6,140,'end')}
+ return[out.join(''),say.join('')]}
+let printing=false;
+function draw(){
+ wide=printing||view.clientWidth>view.clientHeight*1.05;layout();
+ let s=BR.map(stream).join('');
+ if(show.gap)for(const g of Object.values(G))s+=edge(g.id,g.child,'guess',g.id+' '+g.child);
+ for(const l of D.links)s+=edge(l.p,l.c,l.g==='doc'?'doc':'word',l.p+' '+l.c);
+ const[tl,say]=ties();s+=tl;
+ const names=heads.map(h=>`<div class="place ${h.d<0?'':'dn'}" style="left:${h.x}px;width:${h.w}px;top:${h.y}px;height:${h.h}px">${esc(h.b.n)}<small>${esc(h.b.s)}</small></div>`).join('');
+ world.innerHTML=`<svg width="1" height="1" aria-hidden="true">${s}</svg>`+names+say+frames.map(f=>`<div class="shelf" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px"><b>${esc(f.t)}</b></div>`).join('')+Object.keys(N).filter(i=>box(i)).map(node).join('')+(show.gap?Object.keys(G).map(node).join(''):'');
+ mark()}
+function mark(){world.querySelectorAll('.n').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===sel));world.querySelectorAll('.link,.say').forEach(l=>l.classList.toggle('on',!!sel&&l.dataset.i.split(' ').includes(sel)))}
+/* Слой will-change только на время движения: иначе браузер растягивает готовый снимок слоя, и при приближении буквы мылятся. */
+let still=0;
+function put(){world.classList.add('move');clearTimeout(still);still=setTimeout(()=>world.classList.remove('move'),160);world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;world.classList.toggle('far',cam.s<.74)}
+let raf=0;
+function go(t,quick){cancelAnimationFrame(raf);const f={...cam},t0=performance.now();
+ if(quick||calm.matches||document.hidden){cam=t;put();return}
+ /* время кадра бывает раньше t0: без нижней границы масштаб на миг улетал */
+ const step=now=>{const k=Math.max(0,Math.min(1,(now-t0)/320)),e=1-Math.pow(1-k,3);cam={x:f.x+(t.x-f.x)*e,y:f.y+(t.y-f.y)*e,s:f.s+(t.s-f.s)*e};put();if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function room(){const narrow=innerWidth<900,w=view.clientWidth;return{w,t:10,b:view.clientHeight-(narrow?124:66)}}
+function frame(s,y0,y1,quick){const r=room();go({s,x:(r.w-(ext.x1-ext.x0)*s)/2-ext.x0*s,y:r.t+((r.b-r.t)-(y1-y0)*s)/2-y0*s},quick)}
+function fit(quick){const r=room();frame(Math.min(1.25,r.w/(ext.x1-ext.x0),(r.b-r.t)/(ext.y1-ext.y0)),ext.y0,ext.y1,quick)}
+/* Первый вид. На телефоне древо во всю ширину: вся родня видна и читается, полки с кандидатами чуть выше и ниже экрана. */
+function start(quick){const r=room();wide?fit(quick):frame(Math.min(1.25,r.w/(ext.x1-ext.x0),(r.b-r.t)/(ext.c1-ext.c0)),ext.c0,ext.c1,quick)}
+function focus(i){const b=box(i);if(!b)return;const r=room(),L=cam.x+b.x*cam.s,T=cam.y+b.y*cam.s;if(innerWidth>=900&&L>8&&T>8&&L+W*cam.s<r.w-8&&T+b.h*cam.s<r.b)return; const low=innerWidth<900&&side.classList.contains('open')?innerHeight*.36-view.getBoundingClientRect().top+10:r.b,s=Math.max(cam.s,.8);go({s,x:r.w/2-mid(b)*s,y:Math.max(60,low/2)-(b.y+b.h/2)*s})}
+function zoom(k,x=view.clientWidth/2,y=view.clientHeight/2,quick){const s=Math.min(2.4,Math.max(.22,cam.s*k)),r=s/cam.s;go({s,x:x-(x-cam.x)*r,y:y-(y-cam.y)*r},quick)}
+/* карточки */
+const then=t=>t.replace(/^(\d{4}): /,'В $1 году: ').replace(/^до (\d{4}): /,'До $1 года: ');
+const pl=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const chip=g=>`<span class="g ${g}">${esc(D.grade[g]||'предположение')}</span>`;
+const code=s=>s==='HITS'?'Журнал чтения книг':s;
+/* Строка «откуда известно»: сколько источников, внутри — их названия, номера и вид. Если снимок этого источника есть в этой или другой карточке, рядом «Скан». */
+const SHOT={};for(const n of Object.values(N))n.docs.forEach((d,k)=>{if(d.file)(SHOT[d.s]??=[]).push([n.id,k])});
+const shots=(s,n)=>{const a=SHOT[s]||[],own=a.filter(x=>x[0]===n?.id),seen=new Set();return(own.length?own:a).filter(([i,k])=>{const f=N[i].docs[k].file;return!seen.has(f)&&seen.add(f)})};
+const link=s=>D.sources[s].u?`<a class="see" href="${esc(D.sources[s].u)}" target="_blank" rel="noopener noreferrer">${esc(D.sources[s].l)}</a>`:'';
+/* Чем открыть источник: снимок записи, страница в сети или честное «документа нет». */
+const ways=(s,n)=>{const a=shots(s,n),P=n?.papers||[],k=P.findIndex(p=>p.s===s),w=D.sources[s].w;
+ return`<div class="ways">${a.map(([i,j],m)=>`<button class="see" data-doc="${i},${j}">Снимок${a.length>1?' '+(m+1):' записи'}</button>`).join('')}${k<0?'':`<button class="see" data-paper="${n.id},${k}">Открыть лист</button>`}${link(s)}${w&&k<0?`<p>${esc(w)}</p>`:''}</div>`};
+const from=(ids,n)=>{if(!ids.length)return'';
+ const A=ids.filter(s=>D.sources[s]),C=ids.filter(s=>!D.sources[s]),own=A.map(s=>shots(s,n)[0]).filter(Boolean),k=own.find(x=>x[0]===n?.id)||own[0];
+ return`<details class="from"><summary>${A.length?pl(A.length,'источник','источника','источников'):'Номера в реестре'}</summary><ul>${A.map(s=>`<li>${esc(D.sources[s].t)}<small>${esc(code(s))} · ${esc(D.grade[D.sources[s].g])}</small>${ways(s,n)}</li>`).join('')}${C.length?`<li><small>В таблице утверждений: ${C.map(esc).join(', ')}</small></li>`:''}</ul></details>${k?`<button class="see" data-doc="${k}">Скан</button>`:''}`};
+const why=(ids,n,g)=>ids.length||g?`<div class="why">${g?chip(g):''}${from(ids,n)}</div>`:'';
+const facts=(a,n)=>`<ul class="facts">${a.map(f=>`<li>${esc(f.t)}${why(f.s,n)}</li>`).join('')}</ul>`;
+const sec=(t,html)=>html?`<section class="sec"><h3>${t}</h3>${html}</section>`:'';
+const block=(t,a,n)=>a.length?sec(t,facts(a,n)):'';
+const fold=(t,k,html,cls='')=>k?`<details class="fold ${cls}"><summary>${t} <i>${k}</i></summary>${html}</details>`:'';
+const item=(i,sub,extra='')=>`<li class="${extra?'rel':''}"><button data-go="${i}"><b>${esc(title(i))}</b><span class="mute">${sub}</span></button>${extra}</li>`;
+const date=d=>d.split('-').reverse().join('.');
+const big1=s=>s?s[0].toUpperCase()+s.slice(1):s;
+/* Поиск всегда в одном порядке: где, что ищем, состояние, что мешает, что дальше, кто, когда повторить, шифр. */
+const job=q=>`<li><b>${esc(q.src)}</b><p>${esc(q.q)}</p><span class="st ${q.st}">${esc(big1(q.stt))}</span><dl class="mini-dl">${[['Мешает',q.why],['Дальше',q.next],['Кто',q.by],['Повторить',q.retry&&date(q.retry)],['Шифр',q.ref]].filter(r=>r[1]).map(([t,v])=>`<dt>${t}</dt><dd>${esc(v)}</dd>`).join('')}</dl></li>`;
+const list=ids=>`<ul class="jobs">${ids.map(m=>job(D.queue[m])).join('')}</ul>`;
+const jobs=(ids,t)=>{ids=ids.filter(m=>D.queue[m]).sort((a,b)=>D.queue[a].pr-D.queue[b].pr);return fold(t,ids.length,list(ids))};
+/* фотографии: первая — заглавная, остальные в маленькой галерее, четвёртая ячейка раскрывает её целиком */
+const pic=(p,i,k,label)=>`<button data-pic="${i},${k}" aria-label="Открыть фото крупно: ${esc(p.t||label)}"><img loading="lazy" decoding="async" src="crops/${p.file}" width="${p.w}" height="${p.h}" alt="${esc(p.t||label)}"></button>`;
+const face=n=>n.photos?.length?`<div class="face">${pic(n.photos[0],n.id,0,title(n.id))}</div>`:'';
+function gallery(n,all){const P=n.photos||[];if(!P.length)return'';const rest=P.slice(1),cut=!all&&rest.length>4;
+ return`${P[0].t?`<p class="s under">${esc(P[0].t)}</p>`:''}${rest.length?`<div class="gal" role="group" aria-label="Ещё фотографии">${(cut?rest.slice(0,3):rest).map((p,k)=>pic(p,n.id,k+1,title(n.id))).join('')}${cut?`<button class="more" data-more="${n.id}" aria-label="Показать все фотографии">Ещё ${rest.length-3}</button>`:''}</div>`:''}`}
+/* фрагменты документов: картинка грузится, только когда открыта карточка */
+const alt=d=>'Фрагмент: '+D.sources[d.s].t+'. '+(d.read||d.shows);
+const sign=d=>`<span class="s">${chip(D.sources[d.s].g)} ${esc(d.ref)} <span class="src">${esc(d.s)}</span></span>`;
+const doc=(d,i,k)=>d.file?`<figure><button data-doc="${i},${k}" aria-label="Открыть крупно: ${esc(D.sources[d.s].t)}"><img loading="lazy" decoding="async" src="crops/${d.file}" width="${d.w}" height="${d.h}" alt="${esc(alt(d))}"></button><figcaption><b>${esc(D.sources[d.s].t)}</b>${esc(d.shows)}${sign(d)}${link(d.s)}</figcaption></figure>`
+ :`<figure><figcaption><b>${esc(D.sources[d.s].t)}</b>${esc(d.shows)}${sign(d)}${link(d.s)}</figcaption></figure>`;
+function docs(n){if(!n.docs.length)return'';const c=n.kind==='cand';
+ return sec(c?'Документы кандидата':'Документы',`${c?'<p class="s">Они о самом кандидате. Родство с семьёй не доказано.</p>':''}${n.docs.some(d=>d.link&&/familysearch/.test(D.sources[d.s].u))?'<p class="s">FamilySearch не разрешает выкладывать снимки на другие сайты. Они откроются по ссылке после входа в свой аккаунт.</p>':''}<div class="docs${c?' cand':''}">${n.docs.map((d,k)=>doc(d,n.id,k)).join('')}</div>`)}
+function big(i,k){const n=N[i],d=n.docs[k];
+ $('bigt').textContent=title(i)+(n.kind==='cand'?'. Документ кандидата, родство не доказано':'');
+ $('shot').setAttribute('aria-label','Фрагмент документа');
+ $('shot').innerHTML=`<img src="crops/${d.file}" width="${d.w}" height="${d.h}" class="${d.w/d.h>2.5?'wide':''}" alt="${esc(alt(d))}">`;
+ $('note').innerHTML=`<p><b>${esc(D.sources[d.s].t)}</b><br>${esc(d.shows)}</p>${d.read?`<p>Читается так: ${esc(d.read)}.</p>`:''}<p>${sign(d)}</p>${link(d.s)}<p class="s">Нажмите на картинку, чтобы увеличить её. Крупную картинку можно двигать.</p>`;
+ shown=null;if(!$('big').open)$('big').showModal();$('shot').scrollTo(0,0)}
+let shown=null;
+/* письма и стихи: лист целиком и расшифровка с орфографией автора */
+const typed=p=>'<div class="typed">'+p.text.join('\n').split(/\n\n+/).map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')+'</div>';
+const papers=n=>sec('Письма и стихи',n.papers.map((p,k)=>`<figure class="paper"><button class="thumb" data-paper="${n.id},${k}" aria-label="Открыть крупно: ${esc(p.t)}"><img loading="lazy" decoding="async" src="crops/${p.file}" width="${p.w}" height="${p.h}" alt="${esc(p.t)}, рукопись"></button><figcaption><b>${esc(p.t)}</b><details><summary>Прочитать текст</summary>${typed(p)}</details></figcaption></figure>`).join(''));
+function paper(i,k){const p=N[i].papers[k];shown=null;
+ $('bigt').textContent=p.t;$('shot').setAttribute('aria-label','Лист целиком');
+ $('shot').innerHTML=`<img src="crops/${p.file}" width="${p.w}" height="${p.h}" alt="${esc(p.t)}, рукопись">`;
+ $('note').innerHTML=`<details><summary>Прочитать текст</summary>${typed(p)}</details><p class="s">Орфография автора сохранена.</p>`;
+ if(!$('big').open)$('big').showModal();$('shot').scrollTo(0,0)}
+function photo(i,k){const P=N[i].photos,p=P[k=(+k+P.length)%P.length];shown=[i,k];
+ $('bigt').textContent=title(i);$('shot').setAttribute('aria-label','Фотография');
+ $('shot').innerHTML=`<img class="pic" src="crops/${p.file}" width="${p.w}" height="${p.h}" alt="${esc(p.t||title(i))}">`;
+ $('note').innerHTML=(p.t?`<p>${esc(p.t)}</p>`:'')+(P.length>1?`<div class="turn"><button data-turn="-1">Назад</button><button data-turn="1">Дальше</button><span class="mute">${k+1} из ${P.length}</span></div>`:'');
+ if(!$('big').open)$('big').showModal();$('shot').scrollTo(0,0)}
+/* Родные — когда общие оба родителя. По отцу или по матери — когда вторые родители известны и разные, иначе только «отец общий». */
+function kinSib(i,s){const of=k=>D.links.filter(l=>l.c===k).map(l=>l.p),A=of(i),B=of(s),c=A.filter(p=>B.includes(p)),w=N[s].sex==='м'?'Брат':'Сестра',f=N[c[0]].sex==='м';
+ return c.length>1?w+' (родители общие)':A.length>1&&B.length>1?w+(f?' по отцу':' по матери'):w+(f?', отец общий':', мать общая')}
+const back='<button class="back" data-go="">← Ко всей семье</button>';
+/* Лента жизни: события человека из реестров и рядом общая история. Только для умерших и тех, кто родился до 1920 года. */
+const HISTORY=[[1905,'Первая русская революция'],[1914,'Начало Первой мировой войны'],[1917,'Революция'],[1922,'Образован СССР'],[1929,'Начало коллективизации'],[1932,'Голод 1932–1933 годов'],[1941,'Начало Великой Отечественной войны'],[1945,'Конец войны'],[1961,'Полёт Гагарина'],[1991,'Распад СССР']];
+const yearOf=d=>(d.match(/\d{4}/)||[''])[0];
+function life(i){const n=N[i],born=+n.by;if(!n.past)return'';
+ const E=[[born,M(i)?'Родился':'Родилась',0]];
+ for(const l of D.links)if(l.p===i&&N[l.c].by)E.push([+N[l.c].by,(M(l.c)?'Родился сын ':'Родилась дочь ')+N[l.c].first,0]);
+ for(const e of n.env){const y=+yearOf(e.date);
+  if(e.own&&e.rite==='венчание')E.push([y,'Венчание: '+e.of,0]);
+  if(e.gave)E.push([y,e.role.startsWith('поручитель')?'Поручитель на венчании':(M(i)?'Крёстный: ':'Крёстная: ')+e.of,0])}
+ if(n.dy)E.push([+n.dy,/^(\d|около)/.test(n.death)?(M(i)?'Умер':'Умерла'):big1(n.death),0]);
+ const own=new Map(E.map(e=>[e[0]+e[1],e])),end=+n.dy||Math.max(...E.map(e=>e[0]));
+ const all=[...own.values(),...HISTORY.filter(h=>h[0]>=born&&h[0]<=end).map(h=>[h[0],h[1],1])].sort((a,b)=>a[0]-b[0]||a[2]-b[2]);
+ if(all.length<3)return'';
+ return fold('Лента жизни',all.length,`<ul class="life">${all.map(([y,t,h])=>`<li><b>${y}</b><span class="${h?'then':''}">${esc(t)}</span><small>${y>born?pl(y-born,'год','года','лет'):''}</small></li>`).join('')}</ul><p class="s">Возраст посчитан по годам. Серым общие события истории, они не из семейных документов.</p>`)}
+/* Крёстные и поручители из метрик: по ним различают тёзок. */
+function around(n){const R=[...new Map(n.env.map(e=>[e.s+e.date+e.of,[]])).entries()];for(const e of n.env)R.find(r=>r[0]===e.s+e.date+e.of)[1].push(e);
+ return fold('Крёстные и поручители',R.length,`<p class="s">Крёстный или поручитель ещё не значит родня: это зацепка для поиска. Даты по старому стилю.</p><ul class="env">${R.map(([,a])=>`<li><b>${esc(a[0].of)}</b><span class="s">${esc(a[0].date)}, ${esc(a[0].rite)}</span>${a.map(e=>`<div>${esc(big1(e.role))}: ${esc(e.who)}${e.read==='уверенно'?'':` <span class="s">(читается ${esc(e.read)})</span>`}</div>`).join('')}${D.sources[a[0].s]?`<div class="why">${from([a[0].s],n)}</div>`:`<span class="s">${esc(a[0].s)}</span>`}</li>`).join('')}</ul>`)}
+/* Карточка всегда в одном порядке: фото и имя, коротко, документы, что известно, родство, потом свёрнутые подробности поиска. */
+function person(i){
+ const n=N[i],fam=n.kind==='family',P=D.links.filter(l=>l.c===i),C=D.links.filter(l=>l.p===i),gap=Object.values(G).find(g=>g.child===i),sib=[...new Set(P.flatMap(l=>D.links.filter(m=>m.p===l.p&&m.c!==i).map(m=>m.c)))];
+ const tie=l=>why(l.s,null,l.g),y=years(n);
+ let t=back+face(n)+`<div class="head ${look(i)}"><p>${esc(n.role)}</p><h2>${esc(n.name.split(',')[0])}<br>${esc(big1(n.surname))}</h2>${y?`<p>${esc(y)}</p>`:''}</div><div id="gal">${gallery(n)}</div>`;
+ if(!fam)t+=`<p style="margin-top:14px">${chip('guess')} В семью не включён, пока связь не подтвердит документ.</p>`;
+ t+='<dl>';
+ if(n.birth||fam)t+=`<dt>Рождение</dt><dd>${esc(n.birth||'дата неизвестна')}${n.birth?why(n.bs,n,n.bg):''}</dd>`;
+ if(n.place)t+=`<dt>${fam?'Место рождения':'Место'}</dt><dd>${esc(n.place)}${n.then?`<br><span class="s">${esc(then(n.then))}</span>`:''}</dd>`;
+ else if(n.then)t+=`<dt>Место</dt><dd>${esc(then(n.then))}</dd>`;
+ if(n.death)t+=`<dt>${/\d\d\.\d{4}|^около/.test(n.death)?'Смерть':'Судьба'}</dt><dd>${esc(n.death)}${n.ds.length?why(n.ds,n,n.dg):''}</dd>`;
+ if(n.written)t+=`<dt>В бумагах</dt><dd>${esc(n.written)}</dd>`;
+ t+='</dl>';
+ t+=docs(n)+block('Что известно',n.notes,n)+block('За',n.for,n)+block('Против и чего не хватает',n.against,n)+papers(n);
+ let rel=P.map(l=>item(l.p,N[l.p].sex==='м'?'Отец':'Мать',tie(l))).join('');
+ if(gap)rel+=item(gap.id,'Не установлено');
+ rel+=sib.map(s=>item(s,kinSib(i,s))).join('')+C.map(l=>item(l.c,N[l.c].sex==='м'?'Сын':'Дочь',tie(l))).join('');
+ rel+=n.kin.map(k=>item(k.i,esc(k.t),why(k.s,n,k.g))).join('');
+if(n.parent_of)rel+=item(n.parent_of,'Возможный ребёнок');
+ rel+=D.ties.filter(t=>(t.a===i||t.b===i)&&!n.kin.some(k=>k.i===(t.a===i?t.b:t.a))).map(t=>{const me=t.a===i,o=me?t.b:t.a,may=t.sure?'':'возможно, ';
+  if(D.links.some(l=>t.kind==='child'&&l.p===t.b&&l.c===t.a))return'';
+  const w=t.kind==='same'?'это он':t.kind==='child'?(me?(M(o)?'отец':'мать'):WORD.child(o)):t.kind==='wife'?(M(o)?'муж':'жена'):t.kind==='sibling'?WORD.sibling(o):M(o)?'двоюродный брат':'двоюродная сестра';
+  return item(o,esc(big1(may+w))+(N[o].kind==='cand'?', кандидат'+(N[o].name.includes(', ')?' · '+esc(N[o].name.split(', ')[1]):''):''))}).join('');
+ if(rel)t+=sec('Родство',`<ul class="rows">${rel}</ul>`);
+ t+=`<div class="folds">${life(i)}${around(n)}${fold('Источники расходятся',n.conflicts.length,facts(n.conflicts,n),'warn')}${jobs(n.todo,'Где ещё искать')}${fold('Все источники',n.sources.length,`<ul class="jobs">${n.sources.map(s=>`<li><b>${esc(D.sources[s].t)}</b><span class="s">${esc(code(s))} · ${esc(D.grade[D.sources[s].g])}</span>${ways(s,n)}</li>`).join('')}</ul>`)}</div>`;
+ return t}
+function gapCard(i){const g=G[i];
+ return back+`<div class="head gap"><p>Пробел в древе</p><h2>${esc(g.title)}</h2></div>`+block('Что известно',g.known)+(g.need?sec('Что закроет пробел',`<p>${esc(big1(g.need))}.</p>`):'')
+ +(g.cands.length?sec('Кандидаты',`<ul class="rows">${g.cands.map(c=>item(c,esc(years(N[c])))).join('')}</ul>`):'')
+ +sec(G[i].label==='Мать?'?'Чья это мать':'Чьи это родители',`<ul class="rows">${item(g.child,esc(N[g.child].role))}</ul>`)+`<div class="folds">${jobs(g.coverage,'Где искать')}</div>`}
+function home(){const s=D.stats,q=Object.keys(D.queue),st=k=>q.filter(m=>D.queue[m].st===k),line=(c,a,t)=>`<li><svg viewBox="0 0 52 14" aria-hidden="true"><path class="${c}" d="M3 7H49"${a}/></svg><span>${t}</span></li>`,mark=(c,t)=>`<li><span class="box ${c}"></span><span>${t}</span></li>`;
+ const group=(t,ids)=>fold(t,ids.length,list(ids.sort((a,b)=>D.queue[a].pr-D.queue[b].pr)));
+ return`<h2>${pl(s.family,'родственник','родственника','родственников')}, ${pl(s.gens,'поколение','поколения','поколений')}</h2><p>Нажмите на человека или на пробел, чтобы открыть карточку.</p>
+<ul class="key">${mark('','Прямые предки, цвет — ветвь семьи')}${mark('kin','Боковая родня')}${mark('cand','Под вопросом: кандидаты')}${mark('gap','Пробел: кого ещё не знаем')}</ul>
+<ul class="key">${line('','',`Свидетельство о рождении: ${pl(s.doc,'связь','связи','связей')} из ${s.links}`)}${line('',' stroke-dasharray="11 9"',`Со слов семьи: ${pl(s.word,'связь','связи','связей')}`)}${line('tie',' stroke-dasharray="14 6 2 6"','Предполагаемая связь, слово на линии говорит, кто это')}${line('',' stroke-dasharray=".1 9" stroke-width="4.5"','Пробел: родители, которых ещё не знаем')}</ul>
+<p class="s" style="margin-top:10px">${s.proved?`Двумя независимыми источниками подтверждено связей: ${s.proved}.`:'Двумя независимыми источниками пока не подтверждена ни одна связь.'}</p>
+${sec('Чего не хватает',`<ul class="rows">${D.missing.map(m=>`<li><button data-go="${m.id}"><b>${esc(m.title||title(m.id))}</b><span class="mute">${esc(m.text)}</span></button></li>`).join('')}</ul>`)}
+${sec('Что мешает и что дальше',group('Нужен запрос в архив или ЗАГС',st('request-only'))+group('Сайт не открылся, повторить',st('blocked'))+group('Начато, не закончено',st('partial'))+group('Ещё не искали',st('not-searched')))}
+${sec('Кандидаты',`<ul class="rows">${Object.values(N).filter(n=>n.kind==='cand').map(n=>item(n.id,esc(n.role)+(years(n)?', '+esc(years(n)):''))).join('')}</ul>`)}
+<p class="s" style="margin-top:18px">Данные реестров архива на ${esc(D.asof)}. Номера A-… и C-… ведут в таблицы источников и утверждений. Страница закрытая.</p><p style="margin-top:14px"><button class="print" id="pr">Распечатать древо</button></p>`}
+function open(i,move=true){
+ i=N[i]||G[i]?i:'';sel=i;
+ if(i&&((N[i]?.kind==='cand'&&!show.cand)||(G[i]&&!show.gap))){show[G[i]?'gap':'cand']=true;press();draw()}
+ panel.innerHTML='<div class="pad">'+(i?(N[i]?person(i):gapCard(i)):home())+'</div>';panel.scrollTop=0;side.scrollTop=0;
+ $('grip').textContent=i?title(i):'Что известно и чего не хватает';
+ if(i)sheet(true);mark();
+ const slug=i.replace('К','K').toLowerCase();if(location.hash.slice(1)!==slug)try{history.replaceState(null,'',slug?'#'+slug:location.pathname+location.search)}catch{}
+ if(i&&move)focus(i)}
+function sheet(o){side.classList.toggle('open',o);$('grip').setAttribute('aria-expanded',o)}
+function press(){$('tc').setAttribute('aria-pressed',show.cand);$('tg').setAttribute('aria-pressed',show.gap)}
+/* поиск */
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[іїй]/g,'и').replace(/є/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ');
+const hay=Object.fromEntries([...Object.values(N).map(n=>[n.id,norm([n.name,n.surname,n.register,n.written,n.place,n.then,n.birth,n.death,n.role].join(' '))]),...Object.values(G).map(g=>[g.id,norm(g.title+' '+g.short+' '+g.label)])]);
+function search(){const q=norm($('q').value).split(' ').filter(Boolean),ids=q.length?Object.keys(hay).filter(i=>q.every(w=>(' '+hay[i]).includes(' '+w))):[];
+ world.querySelectorAll('.n').forEach(b=>b.classList.toggle('off',q.length>0&&!ids.includes(b.dataset.i)));
+ $('hits').hidden=!q.length;$('hits').innerHTML=ids.length?ids.slice(0,8).map(i=>`<li><button data-go="${i}">${esc(title(i))}<small>${esc(N[i]?[N[i].role,years(N[i])].filter(Boolean).join(', '):'Пробел в древе')}</small></button></li>`).join(''):'<li><p>Никого не нашлось. Попробуйте фамилию, село или год.</p></li>';return ids}
+$('q').addEventListener('input',search);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=search();if(r[0]){pick(r[0]);$('q').blur()}}if(e.key==='Escape')clear()});
+function clear(){$('q').value='';search()}
+function pick(i){clear();open(i)}
+$('hits').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)pick(b.dataset.go)});
+panel.addEventListener('click',e=>{if(e.target.closest('#pr')){print();return}const p=e.target.closest('[data-doc]');if(p){big(...p.dataset.doc.split(','));return}const l=e.target.closest('[data-paper]');if(l){paper(...l.dataset.paper.split(','));return}const f=e.target.closest('[data-pic]');if(f){photo(...f.dataset.pic.split(','));return}const m=e.target.closest('[data-more]');if(m){$('gal').innerHTML=gallery(N[m.dataset.more],true);$('gal').querySelectorAll('.gal button')[3]?.focus({preventScroll:true});return}const b=e.target.closest('[data-go]');if(b){open(b.dataset.go);panel.focus({preventScroll:true});if(!b.dataset.go)start()}});
+const lost=e=>{if(e.target.tagName==='IMG')e.target.outerHTML='<span class="lost">Картинка не загрузилась. Обновите страницу и, если попросит, введите код ещё раз.</span>'};
+panel.addEventListener('error',lost,true);$('shot').addEventListener('error',lost,true);
+$('note').addEventListener('click',e=>{const b=e.target.closest('[data-turn]');if(b&&shown){photo(shown[0],shown[1]+ +b.dataset.turn);$('note').querySelector(`[data-turn="${b.dataset.turn}"]`).focus()}});
+$('big').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&shown&&N[shown[0]].photos.length>1&&!$('shot').querySelector('.zoom')){e.preventDefault();photo(shown[0],shown[1]+d)}});
+$('shut').onclick=()=>$('big').close();$('big').addEventListener('click',e=>{if(e.target===$('big'))$('big').close()});
+$('shot').addEventListener('click',e=>{const m=e.target;if(m.tagName!=='IMG')return;const s=$('shot'),o=s.getBoundingClientRect(),a=m.getBoundingClientRect(),x=(e.clientX-a.left)/a.width,y=(e.clientY-a.top)/a.height;m.classList.toggle('zoom');s.scrollTo(x*m.offsetWidth-(e.clientX-o.left),y*m.offsetHeight-(e.clientY-o.top))});
+$('grip').onclick=()=>sheet(!side.classList.contains('open'));
+$('plus').onclick=()=>zoom(1.35);$('minus').onclick=()=>zoom(1/1.35);$('fit').onclick=()=>{if(innerWidth<900)sheet(false);fit()};
+$('tc').onclick=()=>{show.cand=!show.cand;press();draw()};$('tg').onclick=()=>{show.gap=!show.gap;press();draw()};
+/* движение */
+const pts=new Map();let moved=0,down=null;
+view.addEventListener('pointerdown',e=>{if(e.target.closest('.tools')||e.button)return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1){moved=0;down=e.target.closest('.n')}cancelAnimationFrame(raf);$('hits').hidden=true});
+addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const o=view.getBoundingClientRect(),n=[e.clientX,e.clientY];
+ if(pts.size===1){moved+=Math.hypot(n[0]-p[0],n[1]-p[1]);if(moved>6){view.classList.add('drag');cam.x+=n[0]-p[0];cam.y+=n[1]-p[1];put()}}
+ else{const q=[...pts].find(([k])=>k!==e.pointerId)[1],a=Math.hypot(p[0]-q[0],p[1]-q[1]),b=Math.hypot(n[0]-q[0],n[1]-q[1]);moved=99;cam.x+=(n[0]-p[0])/2;cam.y+=(n[1]-p[1])/2;if(a>5)zoom(b/a,(n[0]+q[0])/2-o.left,(n[1]+q[1])/2-o.top,true)}
+ pts.set(e.pointerId,n)});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!pts.delete(e.pointerId))return;if(!pts.size){view.classList.remove('drag');if(t==='pointerup'&&down&&moved<=6){const i=down.dataset.i;down=null;open(i)}else if(t==='pointerup'&&moved<=6&&innerWidth<900)sheet(false)}});
+view.addEventListener('click',e=>{const b=e.target.closest('.n');if(b&&e.detail===0)open(b.dataset.i)});
+view.addEventListener('dblclick',e=>{if(!e.target.closest('.n,.tools')){const o=view.getBoundingClientRect();zoom(1.6,e.clientX-o.left,e.clientY-o.top)}});
+view.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(raf);const o=view.getBoundingClientRect(),u=e.deltaMode===1?30:1;
+ if(e.ctrlKey||e.metaKey||(e.deltaX===0&&Math.abs(e.deltaY)>=100&&Number.isInteger(e.deltaY)))zoom(Math.exp(-e.deltaY*u*(e.ctrlKey&&Math.abs(e.deltaY)<50?.012:.0016)),e.clientX-o.left,e.clientY-o.top,true);
+ else{cam.x-=e.deltaX*u;cam.y-=e.deltaY*u;put()}},{passive:false});
+view.addEventListener('focusin',e=>{const b=e.target.closest('.n');if(b&&b.matches(':focus-visible')){view.scrollTo(0,0);focus(b.dataset.i)}});
+view.addEventListener('scroll',()=>view.scrollTo(0,0));
+addEventListener('keydown',e=>{if(e.target===$('q')||$('big').open)return;const k={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];
+ if(k&&!panel.contains(e.target)){cam.x+=k[0];cam.y+=k[1];put();e.preventDefault()}
+ if(e.key==='+'||e.key==='=')zoom(1.25);if(e.key==='-')zoom(.8);if(e.key==='0')fit();if(e.key==='Escape'){if(sel)open('');sheet(false);start()}});
+const fromHash=()=>{const i=decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/^K-/,'К-');return N[i]||G[i]?i:''};
+addEventListener('hashchange',()=>{const i=fromHash();if(i!==sel)open(i)});
+/* Печать: всегда широкая схема, вписанная в лист A4, и список родных по годам рождения. */
+function list_(){const family=Object.values(N).filter(n=>n.kind==='family').sort((a,b)=>(+a.by||9999)-(+b.by||9999));
+ return`<h2>Родные</h2><table><tr><th>Имя</th><th>Кто это</th><th>Годы</th><th>Место</th></tr>${family.map(n=>`<tr><td>${esc(title(n.id))}</td><td>${esc(n.role)}</td><td>${esc(years(n))}</td><td>${n.past?esc(n.place):''}</td></tr>`).join('')}</table>`}
+addEventListener('beforeprint',()=>{printing=true;cancelAnimationFrame(raf);draw();
+ /* 276 × 166 мм в точках CSS */
+ const w=1043,h=627,s=Math.min(w/(ext.x1-ext.x0),h/(ext.y1-ext.y0));
+ cam={s,x:(w-(ext.x1-ext.x0)*s)/2-ext.x0*s,y:(h-(ext.y1-ext.y0)*s)/2-ext.y0*s};world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${s})`;world.classList.remove('move');world.classList.toggle('far',s<.74);
+ $('sheet').innerHTML=list_()});
+addEventListener('afterprint',()=>{printing=false;draw();start(true)});
+let last='';
+const ro=new ResizeObserver(()=>{if(printing)return;const k=view.clientWidth+'x'+view.clientHeight;if(k===last||!view.clientWidth)return;const first=!last;last=k;draw();start(true);if(first)open(fromHash());else if(sel)focus(sel)});
+ro.observe(view);
+}
+</script></body></html>

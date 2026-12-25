@@ -1,0 +1,5 @@
+Источник: https://github.com/DenisSergeevitch/ex-ussr-kinship-research
+Версия: 1.81.0
+Коммит: 986e8b2a90cc28f6620049997930680280cab94c (20.12.2026)
+Лицензия: MIT, текст в LICENSE
+Взято без изменений: SKILL.md, references, scripts, assets. Не взяты переводы README, docs, evals и tests.
